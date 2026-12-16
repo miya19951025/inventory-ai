@@ -40,8 +40,16 @@ export function run(cmd, args, cwd) {
   return { ok: r.status === 0, output: `${r.stdout ?? ""}${r.stderr ?? ""}` };
 }
 
-export function currentBranch() {
-  return tryExec("git", ["branch", "--show-current"]);
+/** cwd（省略時はプロジェクト）での現在ブランチ。worktree でも正しく判定するため cwd を渡す。 */
+export function currentBranch(cwd = projectDir) {
+  return tryExec("git", ["branch", "--show-current"], { cwd });
+}
+
+/** 作業ツリーで変更・追加されたファイル（リポジトリ相対パス）。 */
+export function changedFiles() {
+  const tracked = tryExec("git", ["diff", "--name-only", "HEAD"]) ?? "";
+  const untracked = tryExec("git", ["ls-files", "--others", "--exclude-standard"]) ?? "";
+  return [...tracked.split("\n"), ...untracked.split("\n")].filter(Boolean);
 }
 
 export const rel = (p) => path.relative(projectDir, p).replaceAll("\\", "/");

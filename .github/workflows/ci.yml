@@ -86,9 +86,10 @@ jobs:
   # ブランチ保護の必須チェックはこのジョブ 1 つだけにする（paths フィルタでスキップされたジョブも成功扱い）
   ci-ok:
     if: always()
-    needs: [backend, frontend]
+    needs: [changes, backend, frontend]
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "backend=${{ needs.backend.result }} frontend=${{ needs.frontend.result }}"
+          echo "changes=${{ needs.changes.result }} backend=${{ needs.backend.result }} frontend=${{ needs.frontend.result }}"
+          [[ "${{ needs.changes.result }}" == "success" ]]
           [[ "${{ needs.backend.result }}" =~ ^(success|skipped)$ ]] && [[ "${{ needs.frontend.result }}" =~ ^(success|skipped)$ ]]

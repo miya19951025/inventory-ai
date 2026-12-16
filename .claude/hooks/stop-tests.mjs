@@ -4,14 +4,14 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { readHookInput, projectDir, tryExec, run, isWindows } from "./lib.mjs";
+import { readHookInput, projectDir, tryExec, run, isWindows, changedFiles } from "./lib.mjs";
 
 const input = readHookInput();
 if (input.stop_hook_active) process.exit(0);
 
-const status = tryExec("git", ["status", "--porcelain", "-uall"]);
-if (!status) process.exit(0);
-const changed = status.split("\n").map((l) => l.slice(3).replace(/^"|"$/g, ""));
+const changed = changedFiles();
+if (changed.length === 0) process.exit(0);
+const status = changed.join("\n");
 
 const diffKey = createHash("sha256")
   .update(status)

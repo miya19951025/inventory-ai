@@ -1,7 +1,10 @@
 // PreToolUse(Bash): main への commit/push と force push をブロックする（exit 2 = ブロック）。
 import { readHookInput, currentBranch } from "./lib.mjs";
 
-const cmd = readHookInput()?.tool_input?.command ?? "";
+const input = readHookInput();
+const cmd = input?.tool_input?.command ?? "";
+// worktree 内で実行されるコマンドを正しく判定するため、コマンドの実行ディレクトリでブランチを見る
+const cwd = input?.cwd || undefined;
 const block = (reason) => {
   process.stderr.write(`[guard-git] ${reason}\n`);
   process.exit(2);
@@ -18,7 +21,7 @@ for (const s of segments) {
   if (isPush && /\s(origin\s+)?(HEAD:)?main\b/.test(s)) {
     block("main への push は禁止です。feat/<issue>-<slug> ブランチを切って PR を作ってください。");
   }
-  if ((isCommit || isPush) && currentBranch() === "main") {
+  if ((isCommit || isPush) && currentBranch(cwd) === "main") {
     block("main ブランチ上での commit/push は禁止です。先に `git switch -c feat/<issue番号>-<slug>` してください。");
   }
 }
