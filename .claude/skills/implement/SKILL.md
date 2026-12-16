@@ -17,7 +17,7 @@ argument-hint: "<issue番号>"
 - 小さい Issue（`size:S`、または変更が 1 レイヤーに収まる）: 新しく作るクラスやメソッドの**契約**を箇条書きで決める
   - シグニチャ、事前条件と違反時の例外、事後条件、不変条件、副作用の有無と置き場所
   - Issue にコメントとして残す（`gh issue comment`）
-- 大きい Issue: 既存の `/impl-plan` で `design-docs-for-ai/` に実装計画を作り、ユーザーの承認を得る
+- 大きい Issue: ここで止め、ユーザーに `/impl-plan`（必要なら続けて `/plan-review-loop`）の実行を依頼する（どちらも人間が起動する skill）。`design-docs-for-ai/` に承認済みの計画ができたら、それに従って再開する
 - API の変更を含むのに、その api Issue がまだ無い場合は、先に `/api-change` を行う
 - 受け入れ条件が曖昧なときは、推測で埋めずに質問する
 

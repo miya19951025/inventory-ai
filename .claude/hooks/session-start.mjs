@@ -5,10 +5,10 @@ const lines = [];
 const branch = currentBranch();
 if (branch) lines.push(`現在のブランチ: ${branch}`);
 
-const issues = tryExec("gh", ["issue", "list", "--assignee", "@me", "--state", "open", "--limit", "10"]);
-if (issues) lines.push("自分に割り当てられた open Issue:", issues);
-const open = tryExec("gh", ["issue", "list", "--state", "open", "--limit", "15"]);
-if (open) lines.push("open Issue（最新 15 件）:", open);
+// 1 回の API 呼び出しで、担当者付きの一覧を取得する
+const issues = tryExec("gh", ["issue", "list", "--state", "open", "--limit", "20", "--json", "number,title,labels,assignees",
+  "--jq", '.[] | "#\\(.number) \\(.title) [\\([.labels[].name] | join(","))] \\(if (.assignees | length) > 0 then "@" + ([.assignees[].login] | join(",@")) else "未割当" end)"']);
+if (issues) lines.push("open Issue（最新 20 件）:", issues);
 
 if (branch && branch !== "main") {
   const pr = tryExec("gh", ["pr", "view", "--json", "number,title,state,reviewDecision,statusCheckRollup",
