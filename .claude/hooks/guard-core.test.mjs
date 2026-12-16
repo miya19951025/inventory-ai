@@ -6,6 +6,7 @@
 // - ブロックする:
 //   (a) force push（-f / --force / --force-with-lease / -uf などの短縮形のまとめ指定 / refspec 先頭の +）
 //   (b) 宛先が main の push（main, HEAD:main, x:main, refs/heads/main, :main, --delete main。引用符付きも含む）
+//       --mirror / --all は main を含むすべてのブランチを宛先にするので、常にブロックする
 //   (c) 実行ディレクトリのブランチが main のときの commit / push / merge / cherry-pick / revert / am
 //       実行ディレクトリは cwd を起点に、`cd <dir>` と `git -C <dir>` を順に反映して決める
 // - ブロックしない:
@@ -50,6 +51,10 @@ const blockedOnFeat = [
   "git push origin 'HEAD:main'",
   "git status && git push origin main",
   "git add -A; git push -f",
+  "git push --mirror",
+  "git push --mirror origin",
+  "git push --all origin",
+  "git push origin --all",
   "git -C /wt-main commit -m x",
   "cd /wt-main && git commit -m x",
   `git -C "${MAINWT}" push`,

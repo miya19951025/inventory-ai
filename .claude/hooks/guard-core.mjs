@@ -6,6 +6,7 @@
 // - ブロックする:
 //   (a) force push（-f / --force / --force-with-lease / -uf などの短縮形のまとめ指定 / refspec 先頭の +）
 //   (b) 宛先が main の push（main, HEAD:main, x:main, refs/heads/main, :main, --delete main。引用符付きも含む）
+//       --mirror / --all（--branches）は main を含むすべてのブランチを宛先にするので、常にブロックする
 //   (c) 実行ディレクトリのブランチが main のときの commit / push / merge / cherry-pick / revert / am
 //       実行ディレクトリは cwd を起点に、`cd <dir>` と `git -C <dir>` を順に反映して決める
 // - ブロックしない:
@@ -194,6 +195,10 @@ function parseGit(words, dir) {
 
 /** push の引数を検査する。ブロックすべきなら reason、そうでなければ null。 */
 function checkPush(args) {
+  // --mirror / --all は main を含む全ブランチが宛先になる（--mirror はリモートの main の上書き・削除もありうる）
+  if (args.some((a) => a === "--mirror" || a === "--all" || a === "--branches")) {
+    return "`git push --mirror` / `--all` は main を含むすべてのブランチを push するため禁止です。push したいブランチだけを `git push -u origin HEAD` で push してください。";
+  }
   let force = false;
   const positional = [];
   for (let i = 0; i < args.length; i++) {
