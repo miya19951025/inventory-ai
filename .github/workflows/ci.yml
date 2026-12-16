@@ -18,6 +18,7 @@ jobs:
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
+      hooks: ${{ steps.filter.outputs.hooks }}
     steps:
       - uses: actions/checkout@v7
       - id: filter
@@ -32,6 +33,20 @@ jobs:
               - 'frontend/**'
               - 'docs/api/**'
               - '.github/workflows/ci.yml'
+            hooks:
+              - '.claude/hooks/**'
+              - '.github/workflows/ci.yml'
+
+  hooks:
+    needs: changes
+    if: needs.changes.outputs.hooks == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: node --test ".claude/hooks/*.test.mjs"
 
   backend:
     needs: changes
@@ -86,10 +101,11 @@ jobs:
   # ブランチ保護の必須チェックはこのジョブ 1 つだけにする（paths フィルタでスキップされたジョブも成功扱い）
   ci-ok:
     if: always()
-    needs: [changes, backend, frontend]
+    needs: [changes, hooks, backend, frontend]
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "changes=${{ needs.changes.result }} backend=${{ needs.backend.result }} frontend=${{ needs.frontend.result }}"
+          echo "changes=${{ needs.changes.result }} hooks=${{ needs.hooks.result }} backend=${{ needs.backend.result }} frontend=${{ needs.frontend.result }}"
           [[ "${{ needs.changes.result }}" == "success" ]]
+          [[ "${{ needs.hooks.result }}" =~ ^(success|skipped)$ ]]
           [[ "${{ needs.backend.result }}" =~ ^(success|skipped)$ ]] && [[ "${{ needs.frontend.result }}" =~ ^(success|skipped)$ ]]

@@ -15,6 +15,7 @@ AI 駆動開発の練習用モノレポ。Backend: Java 25 + Spring Boot / Front
 - Backend: `cd backend && ./gradlew test`（unit）/ `./gradlew integrationTest`（Testcontainers）/ `./gradlew check` / `./gradlew bootRun`
 - Frontend: `cd frontend && npm run lint && npm run typecheck && npm test && npm run build` / `npm run dev`
 - API 型生成: `cd backend && ./gradlew openApiGenerate` / `cd frontend && npm run gen:api`
+- hooks のテスト: `node --test ".claude/hooks/*.test.mjs"`（`.claude/hooks/` を変更したら必ず実行）
 
 ## 開発フロー（必ず守る）
 1. 作業はすべて GitHub Issue 起点。1 Issue = 1 ブランチ（`feat/<issue番号>-<slug>` / `fix/...`）= 1 PR

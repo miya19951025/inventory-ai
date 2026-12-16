@@ -1,28 +1,23 @@
 // PreToolUse(Bash): main への commit/push と force push をブロックする（exit 2 = ブロック）。
+// 判定ロジックは guard-core.mjs（純粋関数）。ここは入出力だけの薄いラッパー。
 import { readHookInput, currentBranch } from "./lib.mjs";
+import { evaluateCommand } from "./guard-core.mjs";
 
 const input = readHookInput();
-const cmd = input?.tool_input?.command ?? "";
-// worktree 内で実行されるコマンドを正しく判定するため、コマンドの実行ディレクトリでブランチを見る
-const cwd = input?.cwd || undefined;
-const block = (reason) => {
-  process.stderr.write(`[guard-git] ${reason}\n`);
-  process.exit(2);
-};
+const command = input?.tool_input?.command ?? "";
+const cwd = input?.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd();
 
-const segments = cmd.split(/&&|\|\||;|\n/).map((s) => s.trim());
-for (const s of segments) {
-  if (!/\bgit\b/.test(s)) continue;
-  const isPush = /\bgit\s+(-\S+\s+)*push\b/.test(s);
-  const isCommit = /\bgit\s+(-\S+\s+)*commit\b/.test(s);
-  if (isPush && /(\s--force\b|\s-f\b|\s--force-with-lease\b|\s\+\S+)/.test(s)) {
-    block("force push は禁止です。");
-  }
-  if (isPush && /\s(origin\s+)?(HEAD:)?main\b/.test(s)) {
-    block("main への push は禁止です。feat/<issue>-<slug> ブランチを切って PR を作ってください。");
-  }
-  if ((isCommit || isPush) && currentBranch(cwd) === "main") {
-    block("main ブランチ上での commit/push は禁止です。先に `git switch -c feat/<issue番号>-<slug>` してください。");
-  }
+let result;
+try {
+  result = evaluateCommand(command, { cwd, branchOf: (dir) => currentBranch(dir) });
+} catch (e) {
+  // hook の不具合で作業全体を止めないため、安全側（許可）に倒す
+  process.stderr.write(`[guard-git] 警告: 判定に失敗したため許可します: ${e?.message ?? e}\n`);
+  process.exit(0);
+}
+
+if (result.blocked) {
+  process.stderr.write(`[guard-git] ${result.reason}\n`);
+  process.exit(2);
 }
 process.exit(0);
