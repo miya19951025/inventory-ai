@@ -13,6 +13,7 @@ AI 駆動開発の練習用モノレポ。Backend: Java 25 + Spring Boot / Front
 ## コマンド
 - DB 起動: `docker compose up -d`
 - Backend: `cd backend && ./gradlew test`（unit）/ `./gradlew integrationTest`（Testcontainers）/ `./gradlew check` / `./gradlew bootRun`
+- Java の整形: `cd backend && ./gradlew spotlessApply`（google-java-format。`check` に含まれるので、整形漏れは CI で失敗する。hook では整形しない）
 - Frontend: `cd frontend && npm run lint && npm run typecheck && npm test && npm run build` / `npm run dev`
 - API 型生成: `cd backend && ./gradlew openApiGenerate` / `cd frontend && npm run gen:api`
 - hooks のテスト: `node --test ".claude/hooks/*.test.mjs"`（`.claude/hooks/` を変更したら必ず実行）
